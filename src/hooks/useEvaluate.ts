@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { EvaluationResult } from '../types';
+import { supabase, isCloud } from '../lib/supabase';
 
 const API_KEY = import.meta.env.VITE_ANTHROPIC_API_KEY as string;
 
@@ -7,11 +8,25 @@ export function useEvaluate() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Cloud mode: call the Edge Function so the API key stays server-side.
+  const evaluateViaFunction = async (systemPrompt: string, userPrompt: string): Promise<EvaluationResult | null> => {
+    const { data, error } = await supabase!.functions.invoke('evaluate', {
+      body: { systemPrompt, userPrompt },
+    });
+    if (error) throw new Error(error.message || '評価に失敗しました');
+    if (data && (data as { error?: string }).error) throw new Error((data as { error: string }).error);
+    return data as EvaluationResult;
+  };
+
   const evaluate = async (systemPrompt: string, userPrompt: string): Promise<EvaluationResult | null> => {
     setLoading(true);
     setError(null);
 
     try {
+      if (isCloud) {
+        const r = await evaluateViaFunction(systemPrompt, userPrompt);
+        return r;
+      }
       const res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: {

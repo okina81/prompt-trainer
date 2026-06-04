@@ -1,5 +1,7 @@
 import { useStore } from '../store';
 import { Page } from '../types';
+import { useAuth } from '../hooks/useAuth';
+import { isCloud } from '../lib/supabase';
 
 const NAV_ITEMS: { label: string; page: Page; icon: string }[] = [
   { label: 'ホーム', page: 'home', icon: '⌂' },
@@ -10,6 +12,7 @@ const NAV_ITEMS: { label: string; page: Page; icon: string }[] = [
 
 export default function Nav() {
   const { currentPage, setPage } = useStore();
+  const { user, signOut } = useAuth();
 
   return (
     <nav style={{
@@ -62,6 +65,28 @@ export default function Nav() {
             <span>{label}</span>
           </button>
         ))}
+
+        {isCloud && user && (
+          <button
+            onClick={() => signOut()}
+            title={user.email ?? undefined}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 14px',
+              marginLeft: '4px',
+              borderRadius: 'var(--radius-md)',
+              fontSize: '13px',
+              color: 'var(--text-secondary)',
+              background: 'transparent',
+              borderLeft: '1px solid var(--border)',
+            }}
+          >
+            <span style={{ fontSize: '14px' }}>⏻</span>
+            <span>ログアウト</span>
+          </button>
+        )}
       </div>
     </nav>
   );
