@@ -34,4 +34,19 @@ export interface LeaderboardEntry {
   timestamp: number;
 }
 
+export interface LearningPath {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  challengeIds: string[];
+  comingSoon?: boolean;
+}
+
+export interface ChallengeProgress {
+  bestScore: number;
+  attempts: number;
+  mastered: boolean;
+}
+
 export type Page = 'home' | 'challenge' | 'history' | 'leaderboard' | 'custom';

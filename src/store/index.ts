@@ -1,6 +1,8 @@
 import { create } from 'zustand';
-import { Challenge, HistoryEntry, LeaderboardEntry, Page } from '../types';
+import { Challenge, ChallengeProgress, HistoryEntry, LeaderboardEntry, LearningPath, Page } from '../types';
 import { DEFAULT_CHALLENGES } from '../data/challenges';
+
+export const MASTERY_THRESHOLD = 80;
 
 interface AppStore {
   // Navigation
@@ -18,6 +20,10 @@ interface AppStore {
 
   // All challenges
   allChallenges: () => Challenge[];
+
+  // Progress (derived from history)
+  getProgress: (challengeId: string) => ChallengeProgress;
+  getPathProgress: (path: LearningPath) => { mastered: number; total: number; percent: number };
 
   // History
   history: HistoryEntry[];
@@ -68,6 +74,22 @@ export const useStore = create<AppStore>((set, get) => ({
   },
 
   allChallenges: () => [...DEFAULT_CHALLENGES, ...get().customChallenges],
+
+  getProgress: (challengeId) => {
+    const entries = get().history.filter((h) => h.challengeId === challengeId);
+    const bestScore = entries.reduce((max, e) => Math.max(max, e.totalScore), 0);
+    return {
+      bestScore,
+      attempts: entries.length,
+      mastered: bestScore >= MASTERY_THRESHOLD,
+    };
+  },
+
+  getPathProgress: (path) => {
+    const total = path.challengeIds.length;
+    const mastered = path.challengeIds.filter((id) => get().getProgress(id).mastered).length;
+    return { mastered, total, percent: total === 0 ? 0 : Math.round((mastered / total) * 100) };
+  },
 
   history: loadFromStorage<HistoryEntry[]>('pt_history', []),
   addHistory: (entry) => {
