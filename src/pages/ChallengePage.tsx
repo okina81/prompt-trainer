@@ -10,6 +10,13 @@ const LEVEL_STYLES: Record<string, { color: string; bg: string }> = {
   custom: { color: 'var(--coral)', bg: 'var(--coral-bg)' },
 };
 
+// Render text with **bold** segments emphasized; preserves line breaks via pre-wrap on the container.
+function renderRich(text: string) {
+  return text.split('**').map((seg, i) =>
+    i % 2 === 1 ? <strong key={i} style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{seg}</strong> : <span key={i}>{seg}</span>
+  );
+}
+
 function getRank(score: number) {
   if (score >= 90) return { label: '達人', color: 'var(--amber)' };
   if (score >= 75) return { label: '上手', color: 'var(--teal)' };
@@ -26,6 +33,8 @@ export default function ChallengePage() {
   const [showLeaderboardModal, setShowLeaderboardModal] = useState(false);
   const [nicknameInput, setNicknameInput] = useState(nickname);
   const [submitted, setSubmitted] = useState(false);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   if (!activeChallenge) {
     return (
@@ -360,10 +369,105 @@ export default function ChallengePage() {
             </div>
           </div>
 
+          {/* Learning content: explanation + model answer */}
+          {(activeChallenge.explanation || activeChallenge.modelAnswer) && (
+            <div style={{
+              padding: '20px 24px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-lg)',
+              marginBottom: '24px',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500, letterSpacing: '0.05em' }}>
+                  解説 &amp; 模範解答
+                </p>
+                {!showAnswer && (
+                  <button
+                    onClick={() => setShowAnswer(true)}
+                    style={{
+                      padding: '6px 16px',
+                      borderRadius: 'var(--radius-md)',
+                      background: 'var(--accent-bg)',
+                      border: '1px solid rgba(124, 109, 250, 0.2)',
+                      color: 'var(--accent-light)',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    答えを見る
+                  </button>
+                )}
+              </div>
+
+              {!showAnswer ? (
+                <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.7, marginTop: '12px' }}>
+                  まずは自分で書いてから開くのがおすすめ。模範解答と解説で「効くポイント」を確認できます。
+                </p>
+              ) : (
+                <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  {activeChallenge.explanation && (
+                    <div>
+                      <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                        💡 解説
+                      </p>
+                      <div style={{ fontSize: '14px', lineHeight: 1.85, color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>
+                        {renderRich(activeChallenge.explanation)}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeChallenge.modelAnswer && (
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                        <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                          ✨ 模範解答（プロンプト例）
+                        </p>
+                        <button
+                          onClick={() => {
+                            navigator.clipboard?.writeText(activeChallenge.modelAnswer || '');
+                            setCopied(true);
+                            setTimeout(() => setCopied(false), 1500);
+                          }}
+                          style={{
+                            padding: '4px 12px',
+                            borderRadius: 'var(--radius-sm)',
+                            background: 'var(--bg-elevated)',
+                            border: '1px solid var(--border)',
+                            color: copied ? 'var(--teal)' : 'var(--text-secondary)',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {copied ? '✓ コピー済み' : 'コピー'}
+                        </button>
+                      </div>
+                      <pre style={{
+                        fontSize: '13px',
+                        lineHeight: 1.7,
+                        color: 'var(--text-primary)',
+                        whiteSpace: 'pre-wrap',
+                        wordBreak: 'break-word',
+                        fontFamily: 'var(--font-body)',
+                        background: 'var(--bg-elevated)',
+                        border: '1px solid var(--border)',
+                        borderRadius: 'var(--radius-md)',
+                        padding: '16px',
+                        margin: 0,
+                      }}>
+                        {activeChallenge.modelAnswer}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Actions */}
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button
-              onClick={() => { setPhase('write'); setResult(null); setPrompt(''); setSubmitted(false); }}
+              onClick={() => { setPhase('write'); setResult(null); setPrompt(''); setSubmitted(false); setShowAnswer(false); setCopied(false); }}
               style={{
                 padding: '10px 20px',
                 borderRadius: 'var(--radius-md)',

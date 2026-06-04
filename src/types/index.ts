@@ -7,6 +7,8 @@ export interface Challenge {
   criteria: string[];
   systemPrompt: string;
   isCustom?: boolean;
+  explanation?: string;
+  modelAnswer?: string;
 }
 
 export interface EvaluationResult {
