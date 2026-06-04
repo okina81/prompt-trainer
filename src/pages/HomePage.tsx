@@ -140,7 +140,8 @@ function PathSection({ path, index }: { path: LearningPath; index: number }) {
     .filter((c): c is Challenge => Boolean(c));
 
   return (
-    <section className="fade-up" style={{ marginBottom: '48px', opacity: path.comingSoon ? 0.55 : 1 }}>
+    <section className="fade-up" style={{ marginBottom: '48px' }}>
+     <div style={{ opacity: path.comingSoon ? 0.55 : 1 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', marginBottom: '8px' }}>
         <span style={{ fontSize: '26px', lineHeight: 1 }}>{path.icon}</span>
         <div style={{ flex: 1 }}>
@@ -208,6 +209,7 @@ function PathSection({ path, index }: { path: LearningPath; index: number }) {
           </div>
         </>
       )}
+     </div>
     </section>
   );
 }

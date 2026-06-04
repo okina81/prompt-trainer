@@ -14,9 +14,10 @@ dist-ssr/
 *.log
 npm-debug.log*
 
-# Editor directories
+# Editor / tooling directories
 .vscode/
 .idea/
+.claude/
 
 # OS
 .DS_Store
